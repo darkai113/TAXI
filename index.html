@@ -44,8 +44,6 @@ textarea{min-height:110px;resize:vertical}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .full{grid-column:1/-1}
 .hint{font-size:13px;color:var(--muted);margin:6px 0 0}
-.upload{border:2px dashed #9ec46e;border-radius:14px;padding:18px;display:flex;gap:16px;align-items:center;background:#fbfff3}
-.upload img{width:140px;height:100px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#eee}
 .warn{background:var(--black);color:#fff;border-radius:12px;padding:14px 16px;font-size:14px;margin-top:16px}
 .warn b{color:var(--lime)}
 ul.req{padding-left:20px;line-height:1.8;margin:0}
@@ -62,8 +60,9 @@ details p{color:var(--muted);margin:10px 0 0}
 .badge{display:inline-block;background:var(--lime);color:var(--black);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
 .badge.pending{background:#ffe9a8}
 .empty{color:var(--muted);margin-top:16px}
+.form-frame{width:100%;max-width:640px;display:block;margin:0 auto;border:0}
 footer{background:var(--black);color:#9aa493;text-align:center;padding:22px;font-size:14px}
-@media(max-width:760px){.hero,.two{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}.fields{grid-template-columns:1fr}.upload{flex-direction:column;align-items:flex-start}}
+@media(max-width:760px){.hero,.two{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}.fields{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -108,7 +107,7 @@ footer{background:var(--black);color:#9aa493;text-align:center;padding:22px;font
 
 <section id="drive" class="view">
   <h1>Регистрация водителя</h1>
-  <p class="lead">Заполни форму, чтобы присоединиться к парку Moscow Ride. Данные должны совпадать с твоим персонажем в игре.</p>
+  <p class="lead">Заполни анкету, чтобы присоединиться к парку Moscow Ride. Данные должны совпадать с твоим персонажем в игре.</p>
   <div class="two">
     <div class="card">
       <h2>Требования</h2>
@@ -121,41 +120,13 @@ footer{background:var(--black);color:#9aa493;text-align:center;padding:22px;font
       </ul>
     </div>
     <div class="card">
-      <h2>Заявка</h2>
-      <form id="driver-form" novalidate>
-        <div class="fields">
-          <div class="full">
-            <label for="passport-file">Скриншот паспорта из игры (лицо видно)</label>
-            <div class="upload">
-              <img id="preview" alt="Предпросмотр паспорта" hidden>
-              <div>
-                <input type="file" id="passport-file" name="passport-file" accept="image/*" required>
-                <p class="hint">PNG или JPG. Только паспорт из игры. Никогда не загружайте настоящий паспорт.</p>
-              </div>
-            </div>
-          </div>
-          <div>
-            <label for="full-name">Имя и фамилия (в игре)</label>
-            <input id="full-name" name="full-name" placeholder="Иван Петров" autocomplete="off" required>
-          </div>
-          <div>
-            <label for="static-id">Static</label>
-            <input id="static-id" name="static-id" placeholder="123-456" autocomplete="off" required>
-          </div>
-          <div>
-            <label for="car-model">Название машины</label>
-            <input id="car-model" name="car-model" placeholder="Toyota Camry" required>
-          </div>
-          <div>
-            <label for="plate-number">Номер машины</label>
-            <input id="plate-number" name="plate-number" placeholder="A123BC 777" required>
-          </div>
-        </div>
-        <button class="btn dark" type="submit" style="margin-top:18px;width:100%">Отправить заявку</button>
-        <div class="success" id="driver-success" role="status">Демо: заявка заполнена верно. В живой версии она ушла бы нашей команде на проверку.</div>
-      </form>
-      <div class="warn"><b>Только демо.</b> Введённые данные никуда не загружаются и не сохраняются.</div>
+      <h2>Как отправить скрин</h2>
+      <p class="hint" style="font-size:15px;color:var(--ink)">Загрузи скриншот паспорта на Google Диск или Яндекс Диск, открой доступ по ссылке и вставь ссылку в анкету.</p>
+      <div class="warn"><b>Важно.</b> Только паспорт из игры. Никогда не загружай настоящий паспорт.</div>
     </div>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <iframe class="form-frame" src="https://docs.google.com/forms/d/e/1FAIpQLSfdoQejM7w0avfLmd8hX0pMqkHqz8IZVoMz2N1TSLXB6wsuKA/viewform?embedded=true" height="1146" marginheight="0" marginwidth="0" title="Анкета водителя">Загрузка…</iframe>
   </div>
 </section>
 
@@ -279,27 +250,6 @@ function route(){
 }
 addEventListener('hashchange', route);
 route();
-
-function previewInput(input, img){
-  input.addEventListener('change', () => {
-    const f = input.files[0];
-    if (f && f.type.startsWith('image/')) { img.src = URL.createObjectURL(f); img.hidden = false; }
-    else { img.hidden = true; img.removeAttribute('src'); }
-  });
-}
-const file = document.getElementById('passport-file');
-const preview = document.getElementById('preview');
-previewInput(file, preview);
-
-const driverForm = document.getElementById('driver-form');
-driverForm.addEventListener('submit', e => {
-  e.preventDefault();
-  if (!driverForm.reportValidity()) return;
-  document.getElementById('driver-success').classList.add('show');
-  driverForm.reset();
-  preview.hidden = true;
-  preview.removeAttribute('src');
-});
 
 const supportForm = document.getElementById('support-form');
 supportForm.addEventListener('submit', async e => {
@@ -495,6 +445,5 @@ function ticketCard(db, id, t){
   return el;
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
